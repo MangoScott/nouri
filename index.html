@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouri - Understand How Food Affects Your Body</title>
+    <meta name="description"
+        content="Nouri builds personalized models of how food impacts your mood, energy, gut health, and sleep. Snap a photo, track symptoms, discover your patterns.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #fafafa;
+            --text-color: #1a1a1a;
+            --text-muted: #666;
+            --surface-color: #f0f0f0;
+            --accent-color: #4A9B8C;
+            /* Calming teal */
+            --accent-light: #6BB5A6;
+            --mood-color: #7C9BE4;
+            --energy-color: #E4B07C;
+            --sleep-color: #9B7CE4;
+            --gut-color: #7CE4A9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(250, 250, 250, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        header nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 72px;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: -0.02em;
+            text-decoration: none;
+            color: var(--text-color);
+        }
+
+        .logo span {
+            color: var(--accent-color);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: opacity 0.2s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.6;
+        }
+
+        .nav-links .btn {
+            margin-left: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 14px 28px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--text-color);
+            color: white !important;
+        }
+
+        .btn-primary:hover {
+            background: #333;
+            transform: translateY(-2px);
+        }
+
+        .btn-accent {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-light);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-color);
+            border: 2px solid var(--text-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--text-color);
+            color: white;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 72px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+
+        .hero-text h1 span {
+            color: var(--accent-color);
+        }
+
+        .hero-text p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            max-width: 500px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        /* Physics Area */
+        .physics-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .ball {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: grab;
+            user-select: none;
+            transition: box-shadow 0.2s;
+            pointer-events: auto;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .ball:active {
+            cursor: grabbing;
+        }
+
+        .ball:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .ball.food {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #ffffff, #f5f5f5);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .ball.mood {
+            background: linear-gradient(135deg, var(--mood-color), #9BB5F0);
+            color: white;
+            box-shadow: 0 6px 24px rgba(124, 155, 228, 0.3);
+        }
+
+        .ball.energy {
+            background: linear-gradient(135deg, var(--energy-color), #F0C99B);
+            color: white;
+            box-shadow: 0 6px 24px rgba(228, 176, 124, 0.3);
+        }
+
+        .ball.sleep {
+            background: linear-gradient(135deg, var(--sleep-color), #B59BF0);
+            color: white;
+            box-shadow: 0 6px 24px rgba(155, 124, 228, 0.3);
+        }
+
+        .ball.gut {
+            background: linear-gradient(135deg, var(--gut-color), #9BF0C0);
+            color: white;
+            box-shadow: 0 6px 24px rgba(124, 228, 169, 0.3);
+        }
+
+        /* Hint */
+        .physics-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 1;
+            transition: opacity 0.5s;
+            pointer-events: none;
+        }
+
+        .physics-hint.hidden {
+            opacity: 0;
+        }
+
+        .physics-hint svg {
+            animation: wiggle 2s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+
+            0%,
+            100% {
+                transform: rotate(-10deg);
+            }
+
+            50% {
+                transform: rotate(10deg);
+            }
+        }
+
+        /* Control buttons */
+        .physics-controls {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            gap: 12px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+        }
+
+        .physics-controls.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .physics-btn {
+            background: var(--text-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .physics-btn:hover {
+            background: #333;
+            transform: translateY(-2px);
+        }
+
+        .physics-btn.antigravity-active {
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-light));
+        }
+
+        .physics-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Sections */
+        section {
+            padding: 100px 0;
+        }
+
+        section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        section p {
+            color: var(--text-muted);
+            max-width: 700px;
+            margin-bottom: 16px;
+        }
+
+        /* How It Works */
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 48px;
+            margin-top: 48px;
+        }
+
+        .step {
+            text-align: center;
+        }
+
+        .step-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--surface-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 2rem;
+        }
+
+        .step h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+        }
+
+        .step p {
+            font-size: 0.95rem;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        /* Insights Preview */
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-top: 48px;
+        }
+
+        .insight-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .insight-card .food {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+        }
+
+        .insight-card .finding {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .insight-card .confidence {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .insight-card .bar {
+            height: 8px;
+            background: var(--surface-color);
+            border-radius: 4px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+
+        .insight-card .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: var(--surface-color);
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            max-width: 600px;
+            margin: 0 auto 24px;
+        }
+
+        footer {
+            padding: 40px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            z-index: 1001;
+        }
+
+        .mobile-menu-btn span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background-color: var(--text-color);
+            margin: 5px 0;
+            transition: all 0.3s;
+        }
+
+        .mobile-menu-btn.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .mobile-menu-btn.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-menu-btn.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(250, 250, 250, 0.98);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 32px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .mobile-menu.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .mobile-menu a {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-color);
+            text-decoration: none;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .hero {
+                padding-top: 20px;
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+
+            .hero-text h1 {
+                font-size: 2rem;
+            }
+
+            .hero-text p {
+                font-size: 1rem;
+            }
+
+            .hero-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-actions {
+                justify-content: center;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .steps {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .physics-controls {
+                bottom: 16px;
+                right: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo">nouri<span>.</span></a>
+            <ul class="nav-links">
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#insights">Insights</a></li>
+                <li><a href="#" class="btn btn-primary">Get Early Access</a></li>
+            </ul>
+            <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+    </header>
+
+    <div class="mobile-menu" id="mobile-menu">
+        <a href="#how-it-works" class="mobile-link">How It Works</a>
+        <a href="#insights" class="mobile-link">Insights</a>
+        <a href="#" class="btn btn-primary mobile-link">Get Early Access</a>
+    </div>
+
+    <main>
+        <section class="hero" id="hero-section">
+            <div class="physics-area" id="physics-area"></div>
+
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-text">
+                        <h1>Understand how food affects <span>your</span> body.</h1>
+                        <p>
+                            Nouri learns your unique patterns. Snap meals, track symptoms, and discover personalized
+                            insights about how food impacts your mood, energy, gut, and sleep.
+                        </p>
+                        <div class="hero-actions">
+                            <a href="#" class="btn btn-primary">Get Early Access</a>
+                            <a href="#how-it-works" class="btn btn-outline">See How It Works</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="physics-hint" id="physics-hint">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 4l-4 4 4 4" />
+                    <path d="M10 20l4-4-4-4" />
+                </svg>
+                Drag to explore · Your data tells a story
+            </div>
+        </section>
+
+        <section id="how-it-works">
+            <div class="container">
+                <h2>How Nouri Works</h2>
+                <p>Three simple steps to unlock your personal food-health patterns.</p>
+
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-icon">📸</div>
+                        <h3>Snap Your Meals</h3>
+                        <p>Take a quick photo. Our AI identifies foods automatically—just confirm and go.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-icon">📊</div>
+                        <h3>Track How You Feel</h3>
+                        <p>Quick 10-second check-ins throughout the day. Rate your mood, energy, gut, and sleep.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-icon">💡</div>
+                        <h3>Discover Your Patterns</h3>
+                        <p>After 2 weeks, Nouri surfaces personalized insights unique to your body.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="insights" style="background: var(--surface-color);">
+            <div class="container">
+                <h2>Insights That Actually Matter</h2>
+                <p>Real correlations from real data. No generic advice—just what works for you.</p>
+
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <div class="food">🍞</div>
+                        <div class="finding">Gluten increases next-day bloating by 42%</div>
+                        <div class="confidence">High confidence · 12 observations</div>
+                        <div class="bar">
+                            <div class="bar-fill" style="width: 85%; background: var(--gut-color);"></div>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="food">☕</div>
+                        <div class="finding">Coffee reduces fatigue by 23% but raises anxiety by 11%</div>
+                        <div class="confidence">Medium confidence · 8 observations</div>
+                        <div class="bar">
+                            <div class="bar-fill" style="width: 65%; background: var(--energy-color);"></div>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="food">🥛</div>
+                        <div class="finding">Dairy increases depressive symptoms 8 hours later</div>
+                        <div class="confidence">Medium confidence · 6 observations</div>
+                        <div class="bar">
+                            <div class="bar-fill" style="width: 55%; background: var(--mood-color);"></div>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="food">🥣</div>
+                        <div class="finding">Oatmeal before 7pm improves sleep quality</div>
+                        <div class="confidence">Low confidence · 4 observations</div>
+                        <div class="bar">
+                            <div class="bar-fill" style="width: 40%; background: var(--sleep-color);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section">
+            <div class="container">
+                <h2>Your body is unique. Your nutrition advice should be too.</h2>
+                <p style="max-width: 500px; margin: 0 auto 32px;">Join the waitlist and be first to discover your
+                    personal food-health patterns.</p>
+                <a href="#" class="btn btn-primary">Get Early Access</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2025 Nouri. Built to nourish.</p>
+        </div>
+    </footer>
+
+    <div class="physics-controls" id="physics-controls">
+        <button class="physics-btn" id="antigravity-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                    d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+            </svg>
+            <span>Antigravity</span>
+        </button>
+        <button class="physics-btn" id="reset-btn">Reset</button>
+    </div>
+
+    <script>
+        (function () {
+            var area = document.getElementById("physics-area");
+            var hint = document.getElementById("physics-hint");
+            var controls = document.getElementById("physics-controls");
+            var resetBtn = document.getElementById("reset-btn");
+            var antigravityBtn = document.getElementById("antigravity-btn");
+            var mobileMenuBtn = document.getElementById("mobile-menu-btn");
+            var mobileMenu = document.getElementById("mobile-menu");
+            var mobileLinks = document.querySelectorAll(".mobile-link");
+
+            // Mobile Menu Logic
+            function toggleMobileMenu() {
+                mobileMenuBtn.classList.toggle("active");
+                mobileMenu.classList.toggle("active");
+                document.body.style.overflow = mobileMenu.classList.contains("active") ? "hidden" : "";
+            }
+
+            mobileMenuBtn.addEventListener("click", toggleMobileMenu);
+
+            mobileLinks.forEach(link => {
+                link.addEventListener("click", () => {
+                    toggleMobileMenu();
+                });
+            });
+
+            var balls = [];
+            var gravity = 0.3;
+            var friction = 0.99;
+            var bounce = 0.7;
+            var hasInteracted = false;
+            var animationId = null;
+            var antigravityMode = false;
+
+            // Mix of foods and symptom categories
+            var ballData = [
+                { label: "🍎", size: 90, type: "food" },
+                { label: "☕", size: 85, type: "food" },
+                { label: "🍞", size: 80, type: "food" },
+                { label: "🥛", size: 75, type: "food" },
+                { label: "🥑", size: 70, type: "food" },
+                { label: "🍫", size: 65, type: "food" },
+                { label: "Mood", size: 100, type: "mood" },
+                { label: "Energy", size: 95, type: "energy" },
+                { label: "Sleep", size: 90, type: "sleep" },
+                { label: "Gut", size: 85, type: "gut" }
+            ];
+
+            function createBalls() {
+                area.innerHTML = "";
+                balls = [];
+
+                var areaWidth = area.offsetWidth;
+                var areaHeight = area.offsetHeight;
+                var isMobile = window.innerWidth < 768;
+                var centerX = isMobile ? areaWidth / 2 : areaWidth * 0.65;
+                var centerY = areaHeight / 2;
+
+                for (var i = 0; i < ballData.length; i++) {
+                    var data = ballData[i];
+                    var size = isMobile ? data.size * 0.6 : data.size;
+
+                    var angle = (i / ballData.length) * Math.PI * 2;
+                    var dist = isMobile ? 80 + (i * 15) : 120 + (i * 20);
+                    var x = centerX + Math.cos(angle) * dist - size / 2;
+                    var y = centerY + Math.sin(angle) * dist * 0.7 - size / 2;
+
+                    var el = document.createElement("div");
+                    el.className = "ball " + data.type;
+                    el.style.width = size + "px";
+                    el.style.height = size + "px";
+                    el.style.left = x + "px";
+                    el.style.top = y + "px";
+
+                    if (data.type === "food") {
+                        el.style.fontSize = (size * 0.5) + "px";
+                    } else {
+                        el.style.fontSize = Math.max(11, size * 0.14) + "px";
+                    }
+
+                    el.textContent = data.label;
+                    area.appendChild(el);
+
+                    var ballObj = {
+                        el: el,
+                        x: x,
+                        y: y,
+                        vx: 0,
+                        vy: 0,
+                        size: size,
+                        dragging: false,
+                        floatPhase: Math.random() * Math.PI * 2,
+                        floatSpeed: 0.02 + Math.random() * 0.02
+                    };
+
+                    balls.push(ballObj);
+                    setupDrag(ballObj);
+                }
+            }
+
+            function setupDrag(ball) {
+                var startX = 0;
+                var startY = 0;
+                var startTime = 0;
+                var offsetX = 0;
+                var offsetY = 0;
+
+                function onStart(e) {
+                    e.preventDefault();
+                    ball.dragging = true;
+                    ball.vx = 0;
+                    ball.vy = 0;
+
+                    var touch = e.touches ? e.touches[0] : e;
+                    startX = touch.clientX;
+                    startY = touch.clientY;
+                    startTime = Date.now();
+                    offsetX = touch.clientX - area.getBoundingClientRect().left - ball.x;
+                    offsetY = touch.clientY - area.getBoundingClientRect().top - ball.y;
+
+                    if (!hasInteracted) {
+                        hasInteracted = true;
+                        hint.classList.add("hidden");
+                        controls.classList.add("visible");
+                    }
+
+                    document.addEventListener("mousemove", onMove);
+                    document.addEventListener("mouseup", onEnd);
+                    document.addEventListener("touchmove", onMove, { passive: false });
+                    document.addEventListener("touchend", onEnd);
+                }
+
+                function onMove(e) {
+                    if (!ball.dragging) return;
+                    e.preventDefault();
+
+                    var touch = e.touches ? e.touches[0] : e;
+                    var rect = area.getBoundingClientRect();
+                    var newX = touch.clientX - rect.left - offsetX;
+                    var newY = touch.clientY - rect.top - offsetY;
+
+                    ball.vx = newX - ball.x;
+                    ball.vy = newY - ball.y;
+                    ball.x = newX;
+                    ball.y = newY;
+                }
+
+                function onEnd(e) {
+                    ball.dragging = false;
+                    document.removeEventListener("mousemove", onMove);
+                    document.removeEventListener("mouseup", onEnd);
+                    document.removeEventListener("touchmove", onMove);
+                    document.removeEventListener("touchend", onEnd);
+                }
+
+                ball.el.addEventListener("mousedown", onStart);
+                ball.el.addEventListener("touchstart", onStart, { passive: false });
+            }
+
+            function update() {
+                var width = area.offsetWidth;
+                var height = area.offsetHeight;
+
+                for (var i = 0; i < balls.length; i++) {
+                    var ball = balls[i];
+                    if (ball.dragging) {
+                        ball.el.style.left = ball.x + "px";
+                        ball.el.style.top = ball.y + "px";
+                        continue;
+                    }
+
+                    if (antigravityMode) {
+                        ball.floatPhase += ball.floatSpeed;
+                        var floatForceX = Math.sin(ball.floatPhase) * 0.05;
+                        var floatForceY = Math.cos(ball.floatPhase * 0.7) * 0.05;
+                        ball.vy -= 0.02;
+                        ball.vx += floatForceX;
+                        ball.vy += floatForceY;
+                        ball.vx *= 0.995;
+                        ball.vy *= 0.995;
+                    } else {
+                        ball.vy += gravity;
+                        ball.vx *= friction;
+                        ball.vy *= friction;
+                    }
+
+                    ball.x += ball.vx;
+                    ball.y += ball.vy;
+
+                    // Boundary collisions
+                    if (ball.x < 0) {
+                        ball.x = 0;
+                        ball.vx *= -bounce;
+                    }
+                    if (ball.x + ball.size > width) {
+                        ball.x = width - ball.size;
+                        ball.vx *= -bounce;
+                    }
+                    if (ball.y < 0) {
+                        ball.y = 0;
+                        ball.vy *= -bounce;
+                    }
+                    if (ball.y + ball.size > height) {
+                        ball.y = height - ball.size;
+                        ball.vy *= -bounce;
+                    }
+
+                    // Ball-to-ball collisions
+                    for (var j = i + 1; j < balls.length; j++) {
+                        var other = balls[j];
+                        var dx = (other.x + other.size / 2) - (ball.x + ball.size / 2);
+                        var dy = (other.y + other.size / 2) - (ball.y + ball.size / 2);
+                        var dist = Math.sqrt(dx * dx + dy * dy);
+                        var minDist = (ball.size + other.size) / 2;
+
+                        if (dist < minDist && dist > 0) {
+                            var overlap = minDist - dist;
+                            var nx = dx / dist;
+                            var ny = dy / dist;
+
+                            ball.x -= nx * overlap / 2;
+                            ball.y -= ny * overlap / 2;
+                            other.x += nx * overlap / 2;
+                            other.y += ny * overlap / 2;
+
+                            var dvx = ball.vx - other.vx;
+                            var dvy = ball.vy - other.vy;
+                            var dot = dvx * nx + dvy * ny;
+
+                            ball.vx -= dot * nx * bounce;
+                            ball.vy -= dot * ny * bounce;
+                            other.vx += dot * nx * bounce;
+                            other.vy += dot * ny * bounce;
+                        }
+                    }
+
+                    ball.el.style.left = ball.x + "px";
+                    ball.el.style.top = ball.y + "px";
+                }
+
+                animationId = requestAnimationFrame(update);
+            }
+
+            function toggleAntigravity() {
+                antigravityMode = !antigravityMode;
+
+                if (antigravityMode) {
+                    antigravityBtn.classList.add("antigravity-active");
+                    antigravityBtn.querySelector("span").textContent = "Gravity";
+
+                    for (var i = 0; i < balls.length; i++) {
+                        balls[i].vy -= 2 + Math.random() * 2;
+                        balls[i].vx += (Math.random() - 0.5) * 2;
+                    }
+                } else {
+                    antigravityBtn.classList.remove("antigravity-active");
+                    antigravityBtn.querySelector("span").textContent = "Antigravity";
+                }
+
+                if (!hasInteracted) {
+                    hasInteracted = true;
+                    hint.classList.add("hidden");
+                    controls.classList.add("visible");
+                }
+            }
+
+            function reset() {
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                antigravityMode = false;
+                antigravityBtn.classList.remove("antigravity-active");
+                antigravityBtn.querySelector("span").textContent = "Antigravity";
+                hasInteracted = false;
+                hint.classList.remove("hidden");
+                controls.classList.remove("visible");
+                createBalls();
+                animationId = requestAnimationFrame(update);
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", function () {
+                    createBalls();
+                    animationId = requestAnimationFrame(update);
+                });
+            } else {
+                createBalls();
+                animationId = requestAnimationFrame(update);
+            }
+
+            resetBtn.addEventListener("click", reset);
+            antigravityBtn.addEventListener("click", toggleAntigravity);
+
+            var resizeTimer;
+            window.addEventListener("resize", function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(reset, 300);
+            });
+        })();
+    </script>
+</body>
+
+</html>

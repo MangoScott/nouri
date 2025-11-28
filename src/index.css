@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-color: #fafafa;
+  --text-color: #1a1a1a;
+  --text-muted: #666;
+  --surface-color: #f0f0f0;
+  --accent-color: #4A9B8C; /* Calming teal */
+  --accent-light: #6BB5A6;
+  --mood-color: #7C9BE4;
+  --energy-color: #E4B07C;
+  --sleep-color: #9B7CE4;
+  --gut-color: #7CE4A9;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold tracking-tight;
+  }
+}
